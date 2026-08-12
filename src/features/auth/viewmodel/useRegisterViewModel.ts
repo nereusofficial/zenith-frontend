@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { registerRequest } from '../model/authApi';
 import { useAuthStore } from '../../../store/authStore';
+import { useOnboardingStore } from '../../../store/onboardingStore';
 
 export function useRegisterViewModel() {
   const [email, setEmail] = useState('');
@@ -14,7 +15,19 @@ export function useRegisterViewModel() {
     setIsLoading(true);
     setError(null);
     try {
-      const { accessToken, user } = await registerRequest({ email, username, password });
+      const survey = useOnboardingStore.getState();
+      console.log('SURVEY DATA AT REGISTER:', JSON.stringify(survey));
+      const { accessToken, user } = await registerRequest({
+        email,
+        username,
+        password,
+        preferredName: survey.preferredName || undefined,
+        goals: survey.goals.length ? survey.goals : undefined,
+        habits: survey.habits.length ? survey.habits : undefined,
+        mealPrepFrequency: survey.mealPrepFrequency || undefined,
+        wantsMealPlan: survey.wantsMealPlan ?? undefined,
+        activityType: survey.activityType || undefined,
+      });
       await setAuth(accessToken, user);
     } catch (err: any) {
       const messages = err?.response?.data?.message;

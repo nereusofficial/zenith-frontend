@@ -9,6 +9,12 @@ export interface RegisterPayload {
   email: string;
   username: string;
   password: string;
+  preferredName?: string;
+  goals?: string[];
+  habits?: string[];
+  mealPrepFrequency?: string;
+  wantsMealPlan?: boolean;
+  activityType?: string;
 }
 
 export interface AuthResponse {

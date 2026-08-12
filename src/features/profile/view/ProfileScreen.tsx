@@ -1,8 +1,9 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, ActivityIndicator } from 'react-native';
+import { View, Text, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { useStatsViewModel } from '../../stats/viewmodel/useStatsViewModel';
 import { XpBar } from '../../leveling/view/XpBar';
 import { useAuthStore } from '../../../store/authStore';
+import { HoloBackground } from '../../../components/HoloBackground';
 
 export function ProfileScreen() {
   const { profile, isLoading } = useStatsViewModel();
@@ -10,52 +11,34 @@ export function ProfileScreen() {
 
   if (isLoading || !profile) {
     return (
-      <View style={styles.center}>
-        <ActivityIndicator color="#fff" />
-      </View>
+      <HoloBackground>
+        <View className="flex-1 justify-center items-center">
+          <ActivityIndicator color="#4da6ff" />
+        </View>
+      </HoloBackground>
     );
   }
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Profile</Text>
-      <XpBar profile={profile} />
-      <View style={styles.infoBox}>
-        <Text style={styles.infoLabel}>Total XP</Text>
-        <Text style={styles.infoValue}>{profile.totalXp}</Text>
+    <HoloBackground>
+      <View className="flex-1 px-4 pt-16">
+        <Text className="text-white text-2xl font-bold mb-4">Profile</Text>
+        <XpBar profile={profile} />
+        <View className="bg-card/60 rounded-lg p-3.5 flex-row justify-between mb-2.5">
+          <Text className="text-gray-400 text-sm">Total XP</Text>
+          <Text className="text-white text-sm font-semibold">{profile.totalXp}</Text>
+        </View>
+        <View className="bg-card/60 rounded-lg p-3.5 flex-row justify-between mb-2.5">
+          <Text className="text-gray-400 text-sm">Current Streak</Text>
+          <Text className="text-white text-sm font-semibold">{(profile as any).currentStreak ?? 0} days</Text>
+        </View>
+        <TouchableOpacity
+          className="mt-6 border border-danger rounded-lg p-3 items-center"
+          onPress={logout}
+        >
+          <Text className="text-danger font-semibold">Logout</Text>
+        </TouchableOpacity>
       </View>
-      <View style={styles.infoBox}>
-        <Text style={styles.infoLabel}>Current Streak</Text>
-        <Text style={styles.infoValue}>{(profile as any).currentStreak ?? 0} days</Text>
-      </View>
-      <TouchableOpacity style={styles.logoutButton} onPress={logout}>
-        <Text style={styles.logoutText}>Logout</Text>
-      </TouchableOpacity>
-    </View>
+    </HoloBackground>
   );
 }
-
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#0d0d12', padding: 16, paddingTop: 60 },
-  center: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#0d0d12' },
-  title: { fontSize: 24, color: '#fff', fontWeight: 'bold', marginBottom: 16 },
-  infoBox: {
-    backgroundColor: '#1a1a24',
-    borderRadius: 10,
-    padding: 14,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginBottom: 10,
-  },
-  infoLabel: { color: '#999', fontSize: 14 },
-  infoValue: { color: '#fff', fontSize: 14, fontWeight: '600' },
-  logoutButton: {
-    marginTop: 24,
-    borderWidth: 1,
-    borderColor: '#ff5555',
-    borderRadius: 8,
-    padding: 12,
-    alignItems: 'center',
-  },
-  logoutText: { color: '#ff5555', fontWeight: '600' },
-});

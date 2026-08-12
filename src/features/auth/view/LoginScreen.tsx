@@ -1,43 +1,87 @@
 import React from 'react';
-import { View, TextInput, Button, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, TextInput, TouchableOpacity, Text, KeyboardAvoidingView, Platform, Alert } from 'react-native';
 import { useLoginViewModel } from '../viewmodel/useLoginViewModel';
+import { SystemPanel } from '../../../components/SystemPanel';
+import { GlowTitle } from '../../../components/GlowTitle';
+import { HoloBackground } from '../../../components/HoloBackground';
+import { FadeSlideIn } from '../../../components/FadeSlideIn';
 
-export function LoginScreen({ onSwitchToRegister }: { onSwitchToRegister: () => void }) {
+export function LoginScreen({ onBack }: { onBack: () => void }) {
   const { email, setEmail, password, setPassword, isLoading, error, login } = useLoginViewModel();
+  const notImplemented = () => Alert.alert('Coming soon', "Social login isn't set up yet.");
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Zenith</Text>
-      <TextInput
-        style={styles.input}
-        placeholder="Email"
-        placeholderTextColor="#666"
-        autoCapitalize="none"
-        value={email}
-        onChangeText={setEmail}
-      />
-      <TextInput
-        style={styles.input}
-        placeholder="Password"
-        placeholderTextColor="#666"
-        secureTextEntry
-        value={password}
-        onChangeText={setPassword}
-      />
-      {error && <Text style={styles.error}>{error}</Text>}
-      <Button title={isLoading ? 'Logging in...' : 'Login'} onPress={login} disabled={isLoading} />
-      <TouchableOpacity onPress={onSwitchToRegister} style={styles.switchLink}>
-        <Text style={styles.switchText}>New here? Create a Hunter</Text>
-      </TouchableOpacity>
-    </View>
+    <HoloBackground>
+      <KeyboardAvoidingView
+        className="flex-1 justify-center px-6"
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      >
+        <TouchableOpacity onPress={onBack} className="absolute top-14 left-6">
+          <Text className="text-accent text-sm">← Back</Text>
+        </TouchableOpacity>
+
+        <FadeSlideIn delay={0}>
+          <GlowTitle>ZENITH</GlowTitle>
+          <Text className="text-gray-500 text-xs text-center tracking-widest mt-1 mb-8">
+            HUNTER AUTHENTICATION
+          </Text>
+        </FadeSlideIn>
+
+        <FadeSlideIn delay={150}>
+          <SystemPanel>
+            <Text className="text-accent text-xs tracking-widest mb-2">EMAIL</Text>
+            <TextInput
+              className="border border-border rounded-lg px-4 py-3 text-white mb-4 bg-bg/50"
+              placeholder="hunter@zenith.com"
+              placeholderTextColor="#555"
+              autoCapitalize="none"
+              value={email}
+              onChangeText={setEmail}
+            />
+            <Text className="text-accent text-xs tracking-widest mb-2">PASSWORD</Text>
+            <TextInput
+              className="border border-border rounded-lg px-4 py-3 text-white mb-2 bg-bg/50"
+              placeholder="••••••••"
+              placeholderTextColor="#555"
+              secureTextEntry
+              value={password}
+              onChangeText={setPassword}
+            />
+            {error && <Text className="text-danger text-xs text-center mt-2">{error}</Text>}
+            <TouchableOpacity
+              className="bg-accent rounded-lg py-3.5 mt-4 items-center active:opacity-80"
+              onPress={login}
+              disabled={isLoading}
+            >
+              <Text className="text-white font-bold tracking-wider text-sm">
+                {isLoading ? 'AUTHENTICATING...' : 'ENTER'}
+              </Text>
+            </TouchableOpacity>
+          </SystemPanel>
+        </FadeSlideIn>
+
+        <FadeSlideIn delay={300}>
+          <View className="flex-row items-center my-6">
+            <View className="flex-1 h-px bg-border" />
+            <Text className="text-gray-600 text-xs mx-3">OR CONTINUE WITH</Text>
+            <View className="flex-1 h-px bg-border" />
+          </View>
+          <View className="flex-row gap-3">
+            <TouchableOpacity
+              onPress={notImplemented}
+              className="flex-1 border border-border rounded-lg py-3 items-center bg-card/60"
+            >
+              <Text className="text-white text-sm font-semibold">Google</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              onPress={notImplemented}
+              className="flex-1 border border-border rounded-lg py-3 items-center bg-card/60"
+            >
+              <Text className="text-white text-sm font-semibold">Facebook</Text>
+            </TouchableOpacity>
+          </View>
+        </FadeSlideIn>
+      </KeyboardAvoidingView>
+    </HoloBackground>
   );
 }
-
-const styles = StyleSheet.create({
-  container: { flex: 1, justifyContent: 'center', padding: 24, backgroundColor: '#0d0d12' },
-  title: { fontSize: 32, color: '#fff', fontWeight: 'bold', marginBottom: 32, textAlign: 'center' },
-  input: { borderWidth: 1, borderColor: '#333', borderRadius: 8, padding: 12, marginBottom: 12, color: '#fff' },
-  error: { color: '#ff5555', marginBottom: 12, textAlign: 'center' },
-  switchLink: { marginTop: 20, alignItems: 'center' },
-  switchText: { color: '#4da6ff', fontSize: 13 },
-});

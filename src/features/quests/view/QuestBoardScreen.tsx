@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
-import { View, Text, FlatList, TouchableOpacity, StyleSheet, ActivityIndicator } from 'react-native';
+import { View, Text, FlatList, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { useQuestBoardViewModel } from '../viewmodel/useQuestBoardViewModel';
 import { useLevelViewModel } from '../../leveling/viewmodel/useLevelViewModel';
 import { XpBar } from '../../leveling/view/XpBar';
 import { LevelUpModal } from '../../leveling/view/LevelUpModal';
+import { HoloBackground } from '../../../components/HoloBackground';
 
 export function QuestBoardScreen() {
   const { quests, isLoading, completeQuest } = useQuestBoardViewModel();
@@ -21,58 +22,72 @@ export function QuestBoardScreen() {
 
   if (isLoading || profileLoading) {
     return (
-      <View style={styles.center}>
-        <ActivityIndicator color="#fff" />
-      </View>
+      <HoloBackground>
+        <View className="flex-1 justify-center items-center">
+          <ActivityIndicator color="#4da6ff" />
+        </View>
+      </HoloBackground>
     );
   }
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Today's Quests</Text>
+    <HoloBackground>
+      <View className="flex-1 px-4 pt-16">
+        <Text className="text-white text-2xl font-bold mb-1">Today's Quests</Text>
+        <Text className="text-gray-500 text-sm mb-5">
+          {quests.filter((q) => q.status === 'COMPLETED').length}/{quests.length} completed
+        </Text>
 
-      {profile && <XpBar profile={profile} />}
+        {profile && <XpBar profile={profile} />}
 
-      <FlatList
-        data={quests}
-        keyExtractor={(item) => item.id}
-        renderItem={({ item }) => (
-          <View style={styles.card}>
-            <Text style={styles.questTitle}>{item.template.title}</Text>
-            <Text style={styles.questDesc}>{item.template.description}</Text>
-            <Text style={styles.xp}>+{item.template.xpReward} XP</Text>
-            {item.status === 'PENDING' ? (
-              <TouchableOpacity style={styles.button} onPress={() => handleComplete(item.id)}>
-                <Text style={styles.buttonText}>Complete</Text>
-              </TouchableOpacity>
-            ) : (
-              <Text style={styles.completed}>✓ Completed</Text>
-            )}
-          </View>
-        )}
-      />
+        <FlatList
+          data={quests}
+          keyExtractor={(item) => item.id}
+          showsVerticalScrollIndicator={false}
+          renderItem={({ item }) => {
+            const isDone = item.status === 'COMPLETED';
+            return (
+              <View
+                className={`bg-card/60 rounded-2xl p-4 mb-3 border-l-4 ${
+                  isDone ? 'border-l-success/60' : 'border-l-accent'
+                }`}
+              >
+                <View className="flex-row justify-between items-start">
+                  <View className="flex-1 pr-3">
+                    <Text className="text-white text-lg font-semibold">{item.template.title}</Text>
+                    <Text className="text-gray-400 text-sm mt-1">{item.template.description}</Text>
+                  </View>
+                  <View className="bg-accent/10 rounded-full px-3 py-1">
+                    <Text className="text-accent text-xs font-bold">+{item.template.xpReward} XP</Text>
+                  </View>
+                </View>
 
-      {levelUpInfo && (
-        <LevelUpModal
-          visible={!!levelUpInfo}
-          level={levelUpInfo.level}
-          rank={levelUpInfo.rank}
-          onClose={() => setLevelUpInfo(null)}
+                {isDone ? (
+                  <View className="flex-row items-center mt-3">
+                    <Text className="text-success font-semibold text-sm">✓ Completed</Text>
+                  </View>
+                ) : (
+                  <TouchableOpacity
+                    className="bg-accent rounded-xl py-3 mt-3 items-center active:opacity-80"
+                    onPress={() => handleComplete(item.id)}
+                  >
+                    <Text className="text-white font-bold text-sm">Complete Quest</Text>
+                  </TouchableOpacity>
+                )}
+              </View>
+            );
+          }}
         />
-      )}
-    </View>
+
+        {levelUpInfo && (
+          <LevelUpModal
+            visible={!!levelUpInfo}
+            level={levelUpInfo.level}
+            rank={levelUpInfo.rank}
+            onClose={() => setLevelUpInfo(null)}
+          />
+        )}
+      </View>
+    </HoloBackground>
   );
 }
-
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#0d0d12', padding: 16, paddingTop: 60 },
-  center: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#0d0d12' },
-  title: { fontSize: 24, color: '#fff', fontWeight: 'bold', marginBottom: 16 },
-  card: { backgroundColor: '#1a1a24', borderRadius: 12, padding: 16, marginBottom: 12 },
-  questTitle: { color: '#fff', fontSize: 18, fontWeight: '600' },
-  questDesc: { color: '#999', fontSize: 14, marginTop: 4 },
-  xp: { color: '#4da6ff', fontSize: 14, marginTop: 8, fontWeight: '600' },
-  button: { backgroundColor: '#4da6ff', borderRadius: 8, padding: 10, marginTop: 12, alignItems: 'center' },
-  buttonText: { color: '#fff', fontWeight: '600' },
-  completed: { color: '#4dff88', marginTop: 12, fontWeight: '600' },
-});

@@ -1,7 +1,8 @@
 import React from 'react';
-import { View, Text, StyleSheet, ActivityIndicator, ScrollView } from 'react-native';
+import { View, Text, ActivityIndicator, ScrollView } from 'react-native';
 import { useStatsViewModel } from '../viewmodel/useStatsViewModel';
 import { XpBar } from '../../leveling/view/XpBar';
+import { HoloBackground } from '../../../components/HoloBackground';
 
 const STAT_LABELS: Record<string, string> = {
   strength: 'Strength',
@@ -16,47 +17,40 @@ export function StatsScreen() {
 
   if (isLoading || !profile) {
     return (
-      <View style={styles.center}>
-        <ActivityIndicator color="#fff" />
-      </View>
+      <HoloBackground>
+        <View className="flex-1 justify-center items-center">
+          <ActivityIndicator color="#4da6ff" />
+        </View>
+      </HoloBackground>
     );
   }
 
   const maxStat = Math.max(...Object.values(profile.stats), 1);
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={{ padding: 16, paddingTop: 60 }}>
-      <Text style={styles.title}>Stats</Text>
-      <XpBar profile={profile} />
+    <HoloBackground>
+      <ScrollView contentContainerStyle={{ padding: 16, paddingTop: 60 }}>
+        <Text className="text-white text-2xl font-bold mb-4">Stats</Text>
+        <XpBar profile={profile} />
 
-      <Text style={styles.sectionLabel}>Attributes</Text>
-      {Object.entries(profile.stats).map(([key, value]) => {
-        if (key === 'id' || key === 'userId' || key === 'updatedAt') return null;
-        const numValue = value as number;
-        return (
-          <View key={key} style={styles.statRow}>
-            <Text style={styles.statLabel}>{STAT_LABELS[key] ?? key}</Text>
-            <View style={styles.statBarBackground}>
-              <View
-                style={[styles.statBarFill, { width: `${(numValue / maxStat) * 100 || 4}%` }]}
-              />
+        <Text className="text-gray-500 text-xs uppercase mb-3 mt-2">Attributes</Text>
+        {Object.entries(profile.stats).map(([key, value]) => {
+          if (key === 'id' || key === 'userId' || key === 'updatedAt') return null;
+          const numValue = value as number;
+          return (
+            <View key={key} className="flex-row items-center mb-3.5">
+              <Text className="text-white text-sm w-24">{STAT_LABELS[key] ?? key}</Text>
+              <View className="flex-1 h-2 bg-card/60 rounded-full overflow-hidden mx-2.5">
+                <View
+                  className="h-full bg-accent rounded-full"
+                  style={{ width: `${(numValue / maxStat) * 100 || 4}%` }}
+                />
+              </View>
+              <Text className="text-gray-500 text-xs w-6 text-right">{numValue}</Text>
             </View>
-            <Text style={styles.statValue}>{numValue}</Text>
-          </View>
-        );
-      })}
-    </ScrollView>
+          );
+        })}
+      </ScrollView>
+    </HoloBackground>
   );
 }
-
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#0d0d12' },
-  center: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#0d0d12' },
-  title: { fontSize: 24, color: '#fff', fontWeight: 'bold', marginBottom: 16 },
-  sectionLabel: { color: '#999', fontSize: 13, textTransform: 'uppercase', marginBottom: 12, marginTop: 8 },
-  statRow: { flexDirection: 'row', alignItems: 'center', marginBottom: 14 },
-  statLabel: { color: '#fff', fontSize: 14, width: 90 },
-  statBarBackground: { flex: 1, height: 8, backgroundColor: '#1a1a24', borderRadius: 4, overflow: 'hidden', marginHorizontal: 10 },
-  statBarFill: { height: '100%', backgroundColor: '#4da6ff', borderRadius: 4 },
-  statValue: { color: '#999', fontSize: 13, width: 24, textAlign: 'right' },
-});
